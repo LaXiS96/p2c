@@ -15,6 +15,10 @@ set(COMPILE_FLAGS
     -Og
     -g3
 )
+set(COMMON_FLAGS
+    --specs=nano.specs
+    --specs=nosys.specs
+)
 
 # libopencm3
 set(OPENCM3_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libopencm3")
@@ -29,14 +33,18 @@ target_include_directories(freertos_config SYSTEM INTERFACE include)
 target_compile_options(freertos_config INTERFACE
     ${ARCH_FLAGS}
     ${COMPILE_FLAGS}
+    ${COMMON_FLAGS}
 )
 set(FREERTOS_HEAP "4")
 set(FREERTOS_PORT "GCC_ARM_CM4F")
 add_subdirectory(FreeRTOS-Kernel)
 
 # p2c executable
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.c)
-add_executable(p2c ${SOURCES})
+add_executable(p2c
+    src/main.c
+    "${OPENCM3_DIR}/tests/shared/trace.c"
+    "${OPENCM3_DIR}/tests/shared/trace_stdio.c"
+)
 target_include_directories(p2c PRIVATE include)
 target_link_libraries(p2c PRIVATE
     libopencm3
@@ -45,10 +53,12 @@ target_link_libraries(p2c PRIVATE
 target_compile_options(p2c PRIVATE
     ${ARCH_FLAGS}
     ${COMPILE_FLAGS}
+    ${COMMON_FLAGS}
     -Wall
 )
 target_link_options(p2c PRIVATE
     ${ARCH_FLAGS}
+    ${COMMON_FLAGS}
     -nostartfiles
     "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/$<TARGET_FILE_BASE_NAME:p2c>.map,--print-memory-usage"
     -Wl,--gc-sections

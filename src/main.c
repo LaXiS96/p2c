@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <FreeRTOS.h>
 #include <task.h>
 #include <libopencm3/cm3/scb.h>
@@ -16,6 +17,7 @@ static void blinkTask(void *pvParameters)
 int main()
 {
     scb_set_priority_grouping(SCB_AIRCR_PRIGROUP_GROUP16_NOSUB);
+
     // TODO how do we get 100mhz? also: frequency scaling
     rcc_clock_setup_pll(&rcc_hse_25mhz_3v3[RCC_CLOCK_3V3_84MHZ]);
 
@@ -25,9 +27,9 @@ int main()
 
     xTaskCreate(blinkTask, "blink", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY + 1, NULL);
 
+    printf("vTaskStartScheduler\n");
     vTaskStartScheduler();
-
-    // TODO trace output
+    printf("vTaskStartScheduler returned\n");
 
     for (;;)
         ;
@@ -36,6 +38,7 @@ int main()
 void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 {
     taskDISABLE_INTERRUPTS();
+    printf("%s stack overflow\n", pcTaskGetName(xTask));
     for (;;)
         ;
 }
@@ -43,6 +46,7 @@ void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 void vApplicationMallocFailedHook(void)
 {
     taskDISABLE_INTERRUPTS();
+    printf("malloc() failed\n");
     for (;;)
         ;
 }

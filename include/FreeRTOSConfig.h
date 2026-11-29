@@ -3,8 +3,8 @@
 // Based on FreeRTOS/Demo/CORTEX_M4F_STM32F407ZG-SK/FreeRTOSConfig.h
 // Reference: FreeRTOS-Kernel/examples/template_configuration/FreeRTOSConfig.h
 
-#define configCPU_CLOCK_HZ 84e6 // TODO use variable instead
-#define configTICK_RATE_HZ 1000
+#define configCPU_CLOCK_HZ 84e6 // TODO use variable instead, required for dynamic scaling
+#define configTICK_RATE_HZ 100
 
 #define configUSE_PREEMPTION 1
 #define configUSE_PORT_OPTIMISED_TASK_SELECTION 0
@@ -19,10 +19,10 @@
 #define configSTACK_DEPTH_TYPE uint16_t
 #define configHEAP_CLEAR_MEMORY_ON_FREE 1
 
-#define configUSE_TIMERS 1
-#define configTIMER_TASK_PRIORITY (configMAX_PRIORITIES - 1)
-#define configTIMER_TASK_STACK_DEPTH configMINIMAL_STACK_SIZE
-#define configTIMER_QUEUE_LENGTH 10
+// #define configUSE_TIMERS 1
+// #define configTIMER_TASK_PRIORITY (configMAX_PRIORITIES - 1)
+// #define configTIMER_TASK_STACK_DEPTH configMINIMAL_STACK_SIZE
+// #define configTIMER_QUEUE_LENGTH 10
 
 #define configUSE_EVENT_GROUPS 0
 
@@ -39,9 +39,12 @@
 #define configUSE_DAEMON_TASK_STARTUP_HOOK 0
 #define configCHECK_FOR_STACK_OVERFLOW 2
 
+// TODO configGENERATE_RUN_TIME_STATS needs a hardware timer
 #define configGENERATE_RUN_TIME_STATS 0
-#define configUSE_TRACE_FACILITY 0
+#define configUSE_TRACE_FACILITY 1
 #define configUSE_STATS_FORMATTING_FUNCTIONS 0
+#define configRECORD_STACK_HIGH_ADDRESS 1
+#define configQUEUE_REGISTRY_SIZE 10
 
 #define configASSERT(x)           \
     if ((x) == 0)                 \

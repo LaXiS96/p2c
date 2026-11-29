@@ -12,20 +12,20 @@
             ],
             "runToEntryPoint": "main",
             "deviceName": "STM32F411CE",
-            // "swoConfig": {
-            //     "enabled": true,
-            //     "source": "probe",
-            //     "swoFrequency": 2000000,
-            //     "cpuFrequency": 84000000,
-            //     "decoders": [
-            //         {
-            //             "port": 0,
-            //             "type": "console",
-            //             "label": "SWO output",
-            //             "encoding": "ascii"
-            //         }
-            //     ]
-            // }
+            "swoConfig": {
+                "enabled": true,
+                "source": "probe",
+                "swoFrequency": 2000000,
+                "cpuFrequency": 84000000,
+                "decoders": [
+                    {
+                        "port": 0,
+                        "type": "console",
+                        "label": "SWO output",
+                        "encoding": "ascii"
+                    }
+                ]
+            }
         },
         {
             "cwd": "${workspaceRoot}",
@@ -38,20 +38,20 @@
                 "openocd.cfg"
             ],
             "deviceName": "STM32F411CE",
-            // "swoConfig": {
-            //     "enabled": true,
-            //     "source": "probe",
-            //     "swoFrequency": 2000000,
-            //     "cpuFrequency": 84000000,
-            //     "decoders": [
-            //         {
-            //             "port": 0,
-            //             "type": "console",
-            //             "label": "SWO output",
-            //             "encoding": "ascii"
-            //         }
-            //     ]
-            // }
+            "swoConfig": {
+                "enabled": true,
+                "source": "probe",
+                "swoFrequency": 2000000,
+                "cpuFrequency": 84000000,
+                "decoders": [
+                    {
+                        "port": 0,
+                        "type": "console",
+                        "label": "SWO output",
+                        "encoding": "ascii"
+                    }
+                ]
+            }
         }
     ],
     "version": "2.0.0"
