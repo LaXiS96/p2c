@@ -1,0 +1,17 @@
+{
+    "version": 8,
+    "configurePresets": [
+        {
+            "name": "arm-none-eabi",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build",
+            "toolchainFile": "${sourceDir}/cmake/toolchain-arm-none-eabi.cmake"
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "arm-none-eabi",
+            "configurePreset": "arm-none-eabi"
+        }
+    ]
+}

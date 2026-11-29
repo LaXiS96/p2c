@@ -1,0 +1,61 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(p2c C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+set(ARCH_FLAGS
+    -mcpu=cortex-m4
+    -mthumb
+    -mfloat-abi=hard
+    -mfpu=fpv4-sp-d16
+)
+set(COMPILE_FLAGS
+    -Og
+    -g3
+)
+
+# libopencm3
+set(OPENCM3_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libopencm3")
+set(OPENCM3_TARGETS "stm32/f4")
+set(OPENCM3_FAMILY "STM32F4")
+set(OPENCM3_DEVICE "STM32F411CEU6")
+include(cmake/libopencm3.cmake)
+
+# FreeRTOS
+add_library(freertos_config INTERFACE)
+target_include_directories(freertos_config SYSTEM INTERFACE include)
+target_compile_options(freertos_config INTERFACE
+    ${ARCH_FLAGS}
+    ${COMPILE_FLAGS}
+)
+set(FREERTOS_HEAP "4")
+set(FREERTOS_PORT "GCC_ARM_CM4F")
+add_subdirectory(FreeRTOS-Kernel)
+
+# p2c executable
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.c)
+add_executable(p2c ${SOURCES})
+target_include_directories(p2c PRIVATE include)
+target_link_libraries(p2c PRIVATE
+    libopencm3
+    freertos_kernel
+)
+target_compile_options(p2c PRIVATE
+    ${ARCH_FLAGS}
+    ${COMPILE_FLAGS}
+    -Wall
+)
+target_link_options(p2c PRIVATE
+    ${ARCH_FLAGS}
+    -nostartfiles
+    "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/$<TARGET_FILE_BASE_NAME:p2c>.map,--print-memory-usage"
+    -Wl,--gc-sections
+)
+set_target_properties(p2c PROPERTIES SUFFIX .elf)
+
+# Flash command
+add_custom_target(p2c_flash
+    COMMAND openocd -f "${CMAKE_CURRENT_SOURCE_DIR}/openocd.cfg" -c "program $<TARGET_FILE:p2c> verify reset exit"
+)

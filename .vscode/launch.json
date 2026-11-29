@@ -1,0 +1,58 @@
+{
+    "configurations": [
+        {
+            "cwd": "${workspaceRoot}",
+            "executable": "build/p2c.elf",
+            "name": "Launch (OpenOCD)",
+            "request": "launch",
+            "type": "cortex-debug",
+            "servertype": "openocd",
+            "configFiles": [
+                "openocd.cfg"
+            ],
+            "runToEntryPoint": "main",
+            "deviceName": "STM32F411CE",
+            // "swoConfig": {
+            //     "enabled": true,
+            //     "source": "probe",
+            //     "swoFrequency": 2000000,
+            //     "cpuFrequency": 84000000,
+            //     "decoders": [
+            //         {
+            //             "port": 0,
+            //             "type": "console",
+            //             "label": "SWO output",
+            //             "encoding": "ascii"
+            //         }
+            //     ]
+            // }
+        },
+        {
+            "cwd": "${workspaceRoot}",
+            "executable": "build/p2c.elf",
+            "name": "Attach (OpenOCD)",
+            "request": "attach",
+            "type": "cortex-debug",
+            "servertype": "openocd",
+            "configFiles": [
+                "openocd.cfg"
+            ],
+            "deviceName": "STM32F411CE",
+            // "swoConfig": {
+            //     "enabled": true,
+            //     "source": "probe",
+            //     "swoFrequency": 2000000,
+            //     "cpuFrequency": 84000000,
+            //     "decoders": [
+            //         {
+            //             "port": 0,
+            //             "type": "console",
+            //             "label": "SWO output",
+            //             "encoding": "ascii"
+            //         }
+            //     ]
+            // }
+        }
+    ],
+    "version": "2.0.0"
+}

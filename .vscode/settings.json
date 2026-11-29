@@ -1,0 +1,6 @@
+{
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": true,
+    "cmake.useCMakePresets": "always",
+    "editor.formatOnSave": true
+}
