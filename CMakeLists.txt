@@ -42,6 +42,7 @@ add_subdirectory(FreeRTOS-Kernel)
 # p2c executable
 add_executable(p2c
     src/main.c
+    src/spi.c
     "${OPENCM3_DIR}/tests/shared/trace.c"
     "${OPENCM3_DIR}/tests/shared/trace_stdio.c"
 )
