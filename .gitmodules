@@ -4,3 +4,6 @@
 [submodule "FreeRTOS-Kernel"]
 	path = FreeRTOS-Kernel
 	url = git@github.com:FreeRTOS/FreeRTOS-Kernel.git
+[submodule "libdevic"]
+	path = libdevic
+	url = git@github.com:LaXiS96/libdevic.git

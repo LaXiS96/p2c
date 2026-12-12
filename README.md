@@ -38,9 +38,20 @@ Hardware:
     - rotary encoder(s)?
 
 Software:
-- add libdevic
-    - implement SPI driver with DMA, will need to add stm32f4 port probably
-    - add RLCD device and test it
+- [x] add libdevic
+    - [x] add stm32f4 port
+        - initially just make a freertos-based port, then we will convert it in the future
+    - [x] add synchronization abstractions to handle freertos/baremetal
+        - [ ] convert stm32f4-freertos port to support baremetal
+    - [x] add board configuration abstraction
+    - [x] port SPI driver
+    - [x] add ydp420h device
+    - [ ] implement graphics layer abstraction
+        - framebuffer: owns the framebuffer (native format or whatever else)
+        - surface: implements graphics primitives used by the generic graphics library to draw onto the framebuffer
+            - exposes optimized graphics primitives:
+                - TODO
+        - display driver: handles display-specific initialization and transmits the framebuffer (or part of it via dirty region tracking) via the preferred transport
 - operating system architecture
     - tasks and priorities
         - input handling

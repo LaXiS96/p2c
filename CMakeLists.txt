@@ -39,10 +39,13 @@ set(FREERTOS_HEAP "4")
 set(FREERTOS_PORT "GCC_ARM_CM4F")
 add_subdirectory(FreeRTOS-Kernel)
 
+# libdevic
+add_subdirectory(libdevic)
+add_subdirectory(libdevic/port/stm32f4-freertos)
+
 # p2c executable
 add_executable(p2c
     src/main.c
-    src/spi.c
     "${OPENCM3_DIR}/tests/shared/trace.c"
     "${OPENCM3_DIR}/tests/shared/trace_stdio.c"
 )
@@ -50,6 +53,8 @@ target_include_directories(p2c PRIVATE include)
 target_link_libraries(p2c PRIVATE
     libopencm3
     freertos_kernel
+    libdevic_port_stm32f4_freertos
+    libdevic_ydp420
 )
 target_compile_options(p2c PRIVATE
     ${ARCH_FLAGS}
