@@ -25,6 +25,10 @@
                         "encoding": "ascii"
                     }
                 ]
+            },
+            "liveWatch": {
+                "enabled": true,
+                "samplesPerSecond": 5
             }
         },
         {
@@ -51,6 +55,10 @@
                         "encoding": "ascii"
                     }
                 ]
+            },
+            "liveWatch": {
+                "enabled": true,
+                "samplesPerSecond": 5
             }
         }
     ],

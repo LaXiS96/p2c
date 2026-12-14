@@ -4,6 +4,7 @@
 
 #include <FreeRTOS.h>
 #include <task.h>
+#include <libopencm3/cm3/dwt.h>
 #include <libopencm3/cm3/nvic.h>
 #include <libopencm3/cm3/scb.h>
 #include <libopencm3/stm32/exti.h>
@@ -11,8 +12,12 @@
 #include <libopencm3/stm32/rcc.h>
 
 #include <board.h>
+#include <run_time_stats.h>
 #include <libdevic/port/stm32f4.h>
 #include <libdevic/device/ydp420.h>
+
+#define print_duration(start, msg) \
+    (printf(msg " %luus\n", (uint32_t)((dwt_read_cycle_counter() - (start)) / (84e6 / 1e6))))
 
 static devic_spi_t spi_lcd = {};
 static devic_ydp420_config_t lcd_config = {
@@ -42,20 +47,39 @@ static void displayTask(void *pvParameters)
 
     exti_enable_request(EXTI0);
 
-    uint16_t x = 0, y = 0, c = 0;
-    uint8_t w = 7, h = 7;
-    int8_t xd = +1, yd = +1;
     for (;;)
     {
         // Wait for TE signal on EXTI0 and flush the framebuffer
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        // uint32_t start = dwt_read_cycle_counter();
         devic_ydp420_flush(&lcd);
+        // print_duration(start, "flush");
+    }
+}
 
-        // TODO make this animation independent of the display frame rate
-        //      add mutex to framebuffer, update and render animation based on timer in a different task (waiting on mutex)
-        // TODO then define and implement the display abstractions
-
-        // lcd_fill_rect(fb, x, y, w, h, LCD_COLOR_OFF);
+static void animationTask(void *pvParameters)
+{
+    uint16_t x = 0, y = 0, c = 0;
+    uint8_t w = 8, h = 8;
+    int8_t xd = +1, yd = +1;
+    for (;;)
+    {
+        // uint32_t start = dwt_read_cycle_counter();
+        switch (c % 4)
+        {
+        case 0:
+            devic_ydp420_fill_rect(x, y, w, h, LCD_COLOR_OFF);
+            break;
+        case 1:
+            devic_ydp420_fill_rect(x, y, w, h, LCD_COLOR_BLACK);
+            break;
+        case 2:
+            devic_ydp420_fill_rect(x, y, w, h, LCD_COLOR_RED);
+            break;
+        case 3:
+            devic_ydp420_fill_rect(x, y, w, h, LCD_COLOR_CYAN);
+            break;
+        }
         if ((xd < 0 && x == 0) || (xd > 0 && x + w >= LCD_WIDTH))
         {
             xd = -xd;
@@ -68,18 +92,8 @@ static void displayTask(void *pvParameters)
         }
         x = x + xd;
         y = y + yd;
-        switch (c % 3)
-        {
-        case 0:
-            devic_ydp420_fill_rect(x, y, w, h, LCD_COLOR_BLACK);
-            break;
-        case 1:
-            devic_ydp420_fill_rect(x, y, w, h, LCD_COLOR_RED);
-            break;
-        case 2:
-            devic_ydp420_fill_rect(x, y, w, h, LCD_COLOR_CYAN);
-            break;
-        }
+        // print_duration(start, "animation");
+        vTaskDelay(1);
     }
 }
 
@@ -95,6 +109,7 @@ static void blinkTask(void *pvParameters)
 int main(void)
 {
     scb_set_priority_grouping(SCB_AIRCR_PRIGROUP_GROUP16_NOSUB);
+    dwt_enable_cycle_counter();
 
     // TODO how do we get 100mhz? also: frequency scaling
     rcc_clock_setup_pll(&rcc_hse_25mhz_3v3[RCC_CLOCK_3V3_84MHZ]);
@@ -106,29 +121,13 @@ int main(void)
     devic_spi_init(&spi_lcd, &board_spi_lcd);
 
     xTaskCreate(blinkTask, "blink", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY + 1, NULL);
-
-    xTaskCreate(displayTask, "display", configMINIMAL_STACK_SIZE * 2, NULL, tskIDLE_PRIORITY + 1, &displayTaskHandle);
+    xTaskCreate(displayTask, "display", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY + 1, &displayTaskHandle);
+    xTaskCreate(animationTask, "animation", configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY + 1, NULL);
 
     printf("vTaskStartScheduler\n");
     vTaskStartScheduler();
     printf("vTaskStartScheduler returned\n");
 
-    for (;;)
-        ;
-}
-
-void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
-{
-    taskDISABLE_INTERRUPTS();
-    printf("%s stack overflow\n", pcTaskName);
-    for (;;)
-        ;
-}
-
-void vApplicationMallocFailedHook(void)
-{
-    taskDISABLE_INTERRUPTS();
-    printf("malloc() failed\n");
     for (;;)
         ;
 }
@@ -141,12 +140,17 @@ void exti0_isr(void)
     portYIELD_FROM_ISR(higherPriorityTaskWoken);
 }
 
-void dma2_stream2_isr()
+void dma2_stream2_isr(void)
 {
     devic_spi_dma_rx_irq_handler(&spi_lcd);
 }
 
-void dma2_stream3_isr()
+void dma2_stream3_isr(void)
 {
     devic_spi_dma_tx_irq_handler(&spi_lcd);
+}
+
+void tim1_up_tim10_isr(void)
+{
+    run_time_stats_tim10_irq_handler();
 }

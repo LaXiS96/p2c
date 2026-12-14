@@ -1,5 +1,7 @@
 #pragma once
 
+#include <run_time_stats.h>
+
 // Based on FreeRTOS/Demo/CORTEX_M4F_STM32F407ZG-SK/FreeRTOSConfig.h
 // Reference: FreeRTOS-Kernel/examples/template_configuration/FreeRTOSConfig.h
 
@@ -39,8 +41,7 @@
 #define configUSE_DAEMON_TASK_STARTUP_HOOK 0
 #define configCHECK_FOR_STACK_OVERFLOW 2
 
-// TODO configGENERATE_RUN_TIME_STATS needs a hardware timer
-#define configGENERATE_RUN_TIME_STATS 0
+#define configGENERATE_RUN_TIME_STATS 1
 #define configUSE_TRACE_FACILITY 1
 #define configUSE_STATS_FORMATTING_FUNCTIONS 0
 #define configRECORD_STACK_HIGH_ADDRESS 1

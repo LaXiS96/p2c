@@ -46,6 +46,8 @@ add_subdirectory(libdevic/port/stm32f4-freertos)
 # p2c executable
 add_executable(p2c
     src/main.c
+    src/rtos.c
+    src/run_time_stats.c
     "${OPENCM3_DIR}/tests/shared/trace.c"
     "${OPENCM3_DIR}/tests/shared/trace_stdio.c"
 )
